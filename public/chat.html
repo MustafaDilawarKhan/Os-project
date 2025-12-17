@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Room</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .back-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .chat-container {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-color);
+            position: relative;
+        }
+
+        .status-dot::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50%;
+            background: var(--success-color);
+            opacity: 0.4;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 0.4; }
+        }
+
+        .status-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            min-height: 0;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            background: var(--bg-secondary);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            animation: slideIn 0.3s ease;
+            position: relative;
+            margin-left: 0.5rem;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: var(--accent-color);
+            color: white;
+            margin-right: 0.5rem;
+        }
+
+        .message.sent .message-header strong,
+        .message.sent .message-time {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+            font-size: 0.75rem;
+        }
+
+        .message-header strong {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .message-time {
+            color: var(--text-secondary);
+        }
+
+        .message-text {
+            margin: 0;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .chat-input {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        @media (max-width: 640px) {
+            .chat-input {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .input-group {
+                width: 100%;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .message-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            resize: none;
+            transition: all 0.3s ease;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px var(--accent-color-transparent);
+        }
+
+        .send-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent-color);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 640px) {
+            .send-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .send-button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .send-button:active {
+            transform: translateY(0);
+        }
+
+        .send-button i {
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        @media (max-width: 640px) {
+            .theme-toggle {
+                top: auto;
+                bottom: 1rem;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            background: var(--bg-hover);
+        }
+
+        @media (max-height: 600px) {
+            .container {
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .chat-container {
+                height: 70vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>Chat Room</h1>
+            <a href="/" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+                <div class="chat-info">
+                    <span id="userCount">0</span> users online
+                </div>
+            </div>
+
+            <div class="chat-messages" id="messages">
+                <div class="empty-state">
+                    <i class="fas fa-comments"></i>
+                    <h3>No messages yet</h3>
+                    <p>Be the first to say hello!</p>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <div class="input-group">
+                    <input type="text" id="username" placeholder="Your name" class="message-input">
+                    <textarea id="message" placeholder="Type your message..." class="message-input" rows="1"></textarea>
+                </div>
+                <button class="send-button">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.innerHTML = `<i class="fas fa-${savedTheme === 'dark' ? 'moon' : 'sun'}"></i>`;
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+
+            // Auto-resize textarea
+            const messageInput = document.getElementById('message');
+            if (messageInput) {
+                messageInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+
+                // Enter to send, Shift+Enter for new line
+                messageInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+            }
+
+            // Initialize send button
+            const sendButton = document.querySelector('.send-button');
+            if (sendButton) {
+                sendButton.addEventListener('click', sendMessage);
+            }
+
+            // Start message updates
+            updateMessages();
+            setInterval(updateMessages, 3000);
+        });
+
+        function sendMessage() {
+            const messageInput = document.getElementById('message');
+            const usernameInput = document.getElementById('username');
+            
+            if (!usernameInput?.value) {
+                alert('Please enter a username');
+                return;
+            }
+            
+            if (!messageInput?.value) {
+                alert('Please enter a message');
+                return;
+            }
+            
+            const message = {
+                type: 'message',
+                username: usernameInput.value,
+                message: messageInput.value.trim(),
+                timestamp: new Date().toLocaleTimeString()
+            };
+            
+            // Show sending state
+            const statusDot = document.querySelector('.status-dot');
+            const statusText = document.querySelector('.status-text');
+            if (statusDot && statusText) {
+                statusDot.style.background = 'var(--warning-color)';
+                statusText.textContent = 'Sending...';
+            }
+            
+            fetch('/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(message)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    messageInput.value = '';
+                    messageInput.style.height = 'auto';
+                    updateMessages();
+                    
+                    // Reset status
+                    if (statusDot && statusText) {
+                        statusDot.style.background = 'var(--success-color)';
+                        statusText.textContent = 'Connected';
+                    }
+                } else {
+                    throw new Error(data.message || 'Failed to send message');
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                alert('Error sending message: ' + error.message);
+                
+                // Show error state
+                if (statusDot && statusText) {
+                    statusDot.style.background = 'var(--error-color)';
+                    statusText.textContent = 'Error';
+                }
+            });
+        }
+
+        function updateMessages() {
+            fetch('/messages')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const messagesDiv = document.getElementById('messages');
+                    if (!messagesDiv) return;
+
+                    // Update user count
+                    const userCount = document.getElementById('userCount');
+                    if (userCount) {
+                        const uniqueUsers = new Set(data.messages?.map(m => m.username) || []);
+                        userCount.textContent = uniqueUsers.size;
+                    }
+
+                    if (!data.messages || data.messages.length === 0) {
+                        messagesDiv.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-comments"></i>
+                                <h3>No messages yet</h3>
+                                <p>Be the first to say hello!</p>
+                            </div>`;
+                    } else {
+                        const currentUser = document.getElementById('username')?.value;
+                        messagesDiv.innerHTML = data.messages.map(msg => `
+                            <div class="message${msg.username === currentUser ? ' sent' : ''}">
+                                <div class="message-header">
+                                    <strong>${msg.username}</strong>
+                                    <span class="message-time">${msg.timestamp}</span>
+                                </div>
+                                <p class="message-text">${msg.message}</p>
+                            </div>
+                        `).join('');
+                        
+                        // Auto-scroll to bottom if near bottom
+                        const isNearBottom = messagesDiv.scrollHeight - messagesDiv.scrollTop - messagesDiv.clientHeight < 100;
+                        if (isNearBottom) {
+                            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating messages:', error);
+                    const messagesDiv = document.getElementById('messages');
+                    if (messagesDiv) {
+                        messagesDiv.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <h3>Error loading messages</h3>
+                                <p>${error.message}</p>
+                            </div>`;
+                    }
+                    
+                    // Show error state
+                    const statusDot = document.querySelector('.status-dot');
+                    const statusText = document.querySelector('.status-text');
+                    if (statusDot && statusText) {
+                        statusDot.style.background = 'var(--error-color)';
+                        statusText.textContent = 'Disconnected';
+                    }
+                });
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.innerHTML = `<i class="fas fa-${newTheme === 'dark' ? 'moon' : 'sun'}"></i>`;
+            }
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content container">
+            <h1>File Upload</h1>
+            <p>Upload files to the server</p>
+            <div class="server-status">Upload Active</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h2>Upload File</h2>
+            <form id="uploadForm" style="margin-top: 1rem;">
+                <input type="file" id="fileInput" style="margin-bottom: 1rem; display: block;">
+                <button type="submit" class="test-button">Upload File</button>
+            </form>
+            <div id="uploadStatus" style="margin-top: 1rem;"></div>
+        </div>
+
+        <div class="card">
+            <h2>Uploaded Files</h2>
+            <div id="fileList" style="margin-top: 1rem;"></div>
+        </div>
+    </main>
+
+    <script>
+        const uploadForm = document.getElementById('uploadForm');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const fileList = document.getElementById('fileList');
+
+        uploadForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (!file) {
+                uploadStatus.innerHTML = '<div style="color: red;">Please select a file</div>';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            uploadStatus.innerHTML = 'Uploading...';
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                uploadStatus.innerHTML = `<div style="color: green;">File uploaded successfully!</div>`;
+                fileInput.value = '';
+                updateFileList();
+            } catch (error) {
+                uploadStatus.innerHTML = `<div style="color: red;">Upload failed: ${error.message}</div>`;
+            }
+        };
+
+        async function updateFileList() {
+            try {
+                const response = await fetch('/files');
+                const files = await response.json();
+                fileList.innerHTML = files.map(file => `
+                    <div style="margin-bottom: 0.5rem;">
+                        <a href="/uploads/${file}" target="_blank">${file}</a>
+                    </div>
+                `).join('');
+            } catch (error) {
+                fileList.innerHTML = `<div style="color: red;">Error loading files</div>`;
+            }
+        }
+
+        updateFileList();
+    </script>
+</body>
+</html> 

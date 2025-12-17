@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Manager</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .back-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        @media (max-width: 480px) {
+            .stat-card {
+                padding: 0.75rem;
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        .drag-drop-area {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .drag-drop-area:hover {
+            border-color: var(--accent-color);
+            background: var(--bg-hover);
+        }
+
+        .drag-drop-area i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 0.75rem;
+        }
+
+        .drag-drop-area h3 {
+            font-size: 1.25rem;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .drag-drop-area p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 480px) {
+            .search-bar {
+                flex-direction: column;
+            }
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .filter-dropdown {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            min-width: 120px;
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .files-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .file-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .file-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            display: block;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .file-actions button {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .file-actions button:hover {
+            color: var(--accent-color);
+            background: var(--bg-hover);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            background: var(--bg-hover);
+        }
+
+        @media (max-width: 480px) {
+            .theme-toggle {
+                top: auto;
+                bottom: 1rem;
+            }
+        }
+
+        /* Loading animation */
+        .uploading .file-icon i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+    </button>
+
+    <div class="container">
+        <div class="header">
+            <h1>File Manager</h1>
+            <a href="/" class="btn back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-file"></i>
+                </div>
+                <div class="stat-value" id="fileCount">0</div>
+                <div class="stat-label">Total Files</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hdd"></i>
+                </div>
+                <div class="stat-value" id="totalSize">0 KB</div>
+                <div class="stat-label">Total Size</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value" id="lastUpdate">-</div>
+                <div class="stat-label">Last Update</div>
+            </div>
+        </div>
+
+        <div class="drag-drop-area" id="dragDrop">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h3>Drag & Drop Files Here</h3>
+            <p>or click to browse</p>
+            <input type="file" id="fileInput" multiple style="display: none;">
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search files..." class="search-input">
+            <select class="filter-dropdown" id="filterType">
+                <option value="all">All Types</option>
+                <option value="image">Images</option>
+                <option value="document">Documents</option>
+                <option value="video">Videos</option>
+                <option value="audio">Audio</option>
+                <option value="archive">Archives</option>
+            </select>
+        </div>
+
+        <div class="files-grid" id="filesList"></div>
+    </div>
+
+    <script>
+        // File Upload functionality
+        function initializeFileUpload() {
+            const dragDrop = document.getElementById('dragDrop');
+            const fileInput = document.getElementById('fileInput');
+
+            if (dragDrop && fileInput) {
+                dragDrop.addEventListener('click', () => fileInput.click());
+
+                dragDrop.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dragDrop.style.borderColor = 'var(--accent-color)';
+                });
+
+                dragDrop.addEventListener('dragleave', () => {
+                    dragDrop.style.borderColor = 'var(--border-color)';
+                });
+
+                dragDrop.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dragDrop.style.borderColor = 'var(--border-color)';
+                    handleFiles(e.dataTransfer.files);
+                });
+
+                fileInput.addEventListener('change', (e) => {
+                    handleFiles(e.target.files);
+                });
+            }
+
+            // Initialize search functionality
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', filterFiles);
+            }
+        }
+
+        function handleFiles(files) {
+            if (!files || files.length === 0) {
+                alert('No files selected');
+                return;
+            }
+            
+            // Show upload progress
+            const filesList = document.getElementById('filesList');
+            if (filesList) {
+                filesList.innerHTML = `
+                    <div class="file-card uploading">
+                        <div class="file-icon">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <div class="file-info">
+                            <span class="file-name">Uploading ${files.length} file(s)...</span>
+                        </div>
+                    </div>`;
+            }
+
+            // Process each file
+            Array.from(files).forEach(file => {
+                console.log(`Uploading file: ${file.name} (${file.type})`);
+                
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`Server responded with status ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateFilesList();
+                        alert(data.message || 'File uploaded successfully!');
+                    } else {
+                        throw new Error(data.message || 'Upload failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error uploading file:', error);
+                    alert(`Error uploading file: ${error.message}`);
+                    updateFilesList();
+                });
+            });
+        }
+
+        function updateFilesList() {
+            console.log('Fetching files list...');
+            fetch('/files')
+                .then(response => {
+                    console.log('Files response:', response);
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            throw new Error(`Server responded with status ${response.status}: ${text}`);
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const filesList = document.getElementById('filesList');
+                    if (!filesList) return;
+
+                    if (!data.files || data.files.length === 0) {
+                        filesList.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-folder-open"></i>
+                                <h3>No files uploaded yet</h3>
+                                <p>Drag and drop files here or click to upload</p>
+                            </div>`;
+                    } else {
+                        updateStats(data.files);
+                        filesList.innerHTML = data.files.map(file => {
+                            const iconClass = getFileIcon(file.name);
+                            return `
+                                <div class="file-card">
+                                    <div class="file-icon">
+                                        <i class="fas ${iconClass}"></i>
+                                    </div>
+                                    <div class="file-info">
+                                        <div class="file-details">
+                                            <span class="file-name">${file.name}</span>
+                                            <span class="file-meta">
+                                                ${formatFileSize(file.size)} • ${new Date(file.modified).toLocaleString()}
+                                            </span>
+                                        </div>
+                                        <div class="file-actions">
+                                            <button onclick="window.location.href='/uploads/${file.name}'" title="Download">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                            <button onclick="deleteFile('${file.name}')" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                        }).join('');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating files list:', error);
+                    const filesList = document.getElementById('filesList');
+                    if (filesList) {
+                        filesList.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <h3>Error loading files</h3>
+                                <p>${error.message}</p>
+                            </div>`;
+                    }
+                });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function deleteFile(filename) {
+            if (confirm(`Are you sure you want to delete ${filename}?`)) {
+                fetch(`/delete-file/${encodeURIComponent(filename)}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateFilesList();
+                        alert(data.message || 'File deleted successfully!');
+                    } else {
+                        throw new Error(data.message || 'Delete failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting file:', error);
+                    alert(`Error deleting file: ${error.message}`);
+                    updateFilesList();
+                });
+            }
+        }
+
+        function getFileIcon(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg'].includes(ext)) return 'fa-file-image';
+            if (['pdf'].includes(ext)) return 'fa-file-pdf';
+            if (['doc', 'docx'].includes(ext)) return 'fa-file-word';
+            if (['xls', 'xlsx'].includes(ext)) return 'fa-file-excel';
+            if (['ppt', 'pptx'].includes(ext)) return 'fa-file-powerpoint';
+            if (['zip', 'rar', '7z'].includes(ext)) return 'fa-file-archive';
+            if (['mp3', 'wav', 'ogg'].includes(ext)) return 'fa-file-audio';
+            if (['mp4', 'avi', 'mov', 'wmv'].includes(ext)) return 'fa-file-video';
+            if (['txt', 'log'].includes(ext)) return 'fa-file-alt';
+            if (['html', 'css', 'js', 'py', 'java', 'c', 'cpp'].includes(ext)) return 'fa-file-code';
+            return 'fa-file';
+        }
+
+        function updateStats(files) {
+            const fileCount = document.getElementById('fileCount');
+            const totalSize = document.getElementById('totalSize');
+            const lastUpdate = document.getElementById('lastUpdate');
+
+            if (files && files.length > 0) {
+                const total = files.reduce((sum, file) => sum + (file.size || 0), 0);
+                const latest = files.reduce((latest, file) => {
+                    return !latest || new Date(file.modified) > new Date(latest.modified) ? file : latest;
+                }, null);
+
+                fileCount.textContent = files.length;
+                totalSize.textContent = formatFileSize(total);
+                lastUpdate.textContent = latest ? new Date(latest.modified).toLocaleString() : '-';
+            } else {
+                fileCount.textContent = '0';
+                totalSize.textContent = '0 B';
+                lastUpdate.textContent = '-';
+            }
+        }
+
+        function filterFiles() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filterType = document.getElementById('filterType').value;
+            const fileCards = document.querySelectorAll('.file-card');
+
+            fileCards.forEach(card => {
+                const fileName = card.querySelector('.file-name').textContent.toLowerCase();
+                const fileType = getFileType(fileName);
+                const matchesSearch = fileName.includes(searchTerm);
+                const matchesFilter = filterType === 'all' || fileType === filterType;
+
+                card.style.display = matchesSearch && matchesFilter ? 'flex' : 'none';
+            });
+        }
+
+        function getFileType(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg'].includes(ext)) return 'image';
+            if (['doc', 'docx', 'pdf', 'txt'].includes(ext)) return 'document';
+            if (['mp4', 'avi', 'mov', 'wmv'].includes(ext)) return 'video';
+            if (['mp3', 'wav', 'ogg'].includes(ext)) return 'audio';
+            if (['zip', 'rar', '7z'].includes(ext)) return 'archive';
+            return 'other';
+        }
+
+        // Initialize when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.innerHTML = `<i class="fas fa-${savedTheme === 'dark' ? 'moon' : 'sun'}"></i>`;
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+
+            // Initialize file upload
+            initializeFileUpload();
+
+            // Load initial files list
+            updateFilesList();
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                themeToggle.innerHTML = `<i class="fas fa-${newTheme === 'dark' ? 'moon' : 'sun'}"></i>`;
+            }
+        }
+    </script>
+</body>
+</html> 

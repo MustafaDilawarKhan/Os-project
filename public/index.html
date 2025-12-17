@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Web Server</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+        <i class="fas fa-sun"></i>
+    </button>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-server"></i>
+            <span>PyWebServer</span>
+        </div>
+        <ul class="nav-links">
+            <li data-section="dashboard" class="active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </li>
+            <li data-section="chat">
+                <i class="fas fa-comments"></i>
+                <span>Chat</span>
+            </li>
+            <li data-section="files">
+                <i class="fas fa-folder"></i>
+                <span>File Manager</span>
+            </li>
+            <li data-section="monitor">
+                <i class="fas fa-chart-line"></i>
+                <span>Monitor</span>
+            </li>
+            <li data-section="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section">
+            <h1>Server Dashboard</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Current Time</h3>
+                    <div class="stat-value" id="time">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Requests</h3>
+                    <div class="stat-value" id="requests">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Users</h3>
+                    <div class="stat-value" id="activeUsers">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Uptime</h3>
+                    <div class="stat-value" id="uptime">0h 0m 0s</div>
+                </div>
+            </div>
+
+            <div class="card" id="systemStatus">
+                <h3>System Status</h3>
+                <div class="progress-bar">
+                    <span>CPU Usage</span>
+                    <div class="progress-container">
+                        <div class="progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <span>Memory Usage</span>
+                    <div class="progress-container">
+                        <div class="progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat Section -->
+        <section id="chat" class="section">
+            <h1>Chat Room</h1>
+            <div class="chat-container">
+                <div class="chat-messages" id="messages"></div>
+                <div class="chat-input">
+                    <input type="text" id="username" placeholder="Your name" class="message-input">
+                    <input type="text" id="message" placeholder="Type your message..." class="message-input">
+                    <button class="send-button">Send</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- File Manager Section -->
+        <section id="files" class="section">
+            <h1>File Manager</h1>
+            <div class="drag-drop-area" id="dragDrop">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Drag & Drop Files Here</h3>
+                <p>or click to browse</p>
+                <input type="file" id="fileInput" multiple style="display: none;">
+            </div>
+            
+            <h2>Uploaded Files</h2>
+            <div class="files-grid" id="filesList"></div>
+        </section>
+
+        <!-- Monitor Section -->
+        <section id="monitor" class="section">
+            <h1>Server Monitor</h1>
+            <div class="monitor-grid">
+                <div class="monitor-card">
+                    <h3>Requests per Minute</h3>
+                    <div class="chart-container">
+                        <canvas id="requestsChart"></canvas>
+                    </div>
+                </div>
+                <div class="monitor-card">
+                    <h3>Resource Usage</h3>
+                    <div class="chart-container">
+                        <canvas id="resourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="monitor-grid">
+                <div class="monitor-card">
+                    <h3>Active Connections</h3>
+                    <div class="connection-list" id="activeConnections"></div>
+                </div>
+                <div class="monitor-card">
+                    <h3>Server Logs</h3>
+                    <div class="log-container" id="serverLogs"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section">
+            <h1>Server Settings</h1>
+            <div class="settings-grid">
+                <div class="settings-card">
+                    <h3>General Settings</h3>
+                    <form id="generalSettings" class="settings-form">
+                        <div class="setting-item">
+                            <label for="serverPort">Server Port</label>
+                            <input type="number" id="serverPort" name="port" min="1" max="65535" value="8080">
+                        </div>
+                        <div class="setting-item">
+                            <label for="maxConnections">Max Connections</label>
+                            <input type="number" id="maxConnections" name="maxConnections" min="1" max="1000" value="10">
+                        </div>
+                        <div class="setting-item">
+                            <label for="uploadLimit">Max Upload Size (MB)</label>
+                            <input type="number" id="uploadLimit" name="uploadLimit" min="1" max="1000" value="100">
+                        </div>
+                        <button type="submit" class="save-button">Save Changes</button>
+                    </form>
+                </div>
+                
+                <div class="settings-card">
+                    <h3>Security Settings</h3>
+                    <form id="securitySettings" class="settings-form">
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="enableCors" name="enableCors" checked>
+                                Enable CORS
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="allowFileUpload" name="allowFileUpload" checked>
+                                Allow File Upload
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label>
+                                <input type="checkbox" id="enableLogging" name="enableLogging" checked>
+                                Enable Request Logging
+                            </label>
+                        </div>
+                        <button type="submit" class="save-button">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html> 
